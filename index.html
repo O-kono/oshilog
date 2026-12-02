@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OshiLog | カレンダー</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo-area"><h1>OshiLog</h1></div>
+      <nav class="side-navigation">
+        <a href="#" class="side-navigation__item side-navigation__item--active"><span class="side-navigation__icon">□</span><span>カレンダー</span></a>
+        <a href="#" class="side-navigation__item"><span class="side-navigation__icon">◇</span><span>イベント</span></a>
+        <a href="#" class="side-navigation__item"><span class="side-navigation__icon">▢</span><span>グッズ</span></a>
+        <a href="#" class="side-navigation__item"><span class="side-navigation__icon">◔</span><span>支出</span></a>
+        <a href="#" class="side-navigation__item"><span class="side-navigation__icon">○</span><span>推し管理</span></a>
+        <a href="#" class="side-navigation__item"><span class="side-navigation__icon">⚙</span><span>設定</span></a>
+      </nav>
+      <small class="copyright">© 2026 OshiLog</small>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-header"><h1>OshiLog</h1><button class="mobile-menu-button" type="button" aria-label="メニュー">☰</button></header>
+      <header class="top-header">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="イベント・グッズを検索" aria-label="イベントやグッズを検索"></label>
+        <button class="header-icon-button" type="button" aria-label="通知">♢</button>
+        <button class="profile-button" type="button" aria-label="プロフィール">●</button>
+      </header>
+
+      <section class="calendar-card">
+        <div class="calendar-top">
+          <div class="month-controller">
+            <button id="prevMonth" class="round-button" type="button" aria-label="前の月">‹</button>
+            <h2 id="monthTitle"></h2>
+            <button id="nextMonth" class="round-button" type="button" aria-label="次の月">›</button>
+          </div>
+          <button id="todayButton" class="today-button" type="button">今日</button>
+        </div>
+
+        <div id="oshiFilter" class="oshi-filter"></div>
+
+        <div class="calendar-weekdays">
+          <div class="weekday weekday--sunday">日</div><div class="weekday">月</div><div class="weekday">火</div><div class="weekday">水</div><div class="weekday">木</div><div class="weekday">金</div><div class="weekday weekday--saturday">土</div>
+        </div>
+        <div id="calendarDays" class="calendar-days" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <aside class="right-panel">
+      <section class="panel-card schedule-card">
+        <h3 id="selectedDateTitle">日付を選択してください</h3>
+        <div id="selectedSchedule"><p class="empty-message">カレンダーの日付を選択してください。</p></div>
+        <button class="add-schedule-button js-open-event-form" type="button">＋ 予定を追加</button>
+      </section>
+
+      <section class="panel-card">
+        <h3>今月の推し活</h3>
+        <div class="summary-grid">
+          <div class="summary-item"><span class="summary-item__icon">□</span><span>予定</span><strong id="eventCount">0<small>件</small></strong></div>
+          <div class="summary-item"><span class="summary-item__icon">▢</span><span>グッズ</span><strong>3<small>件</small></strong></div>
+          <div class="summary-item"><span class="summary-item__icon">￥</span><span>支出</span><strong id="totalAmount">¥0</strong></div>
+        </div>
+      </section>
+
+      <section class="panel-card oshi-panel">
+        <div class="panel-title-row"><h3>推し一覧</h3><button id="openOshiModal" type="button">編集</button></div>
+        <ul id="oshiList" class="oshi-list"></ul>
+      </section>
+    </aside>
+
+    <nav class="mobile-navigation">
+      <a href="#" class="mobile-navigation__item mobile-navigation__item--active"><span>□</span><small>カレンダー</small></a>
+      <a href="#" class="mobile-navigation__item"><span>◇</span><small>イベント</small></a>
+      <a href="#" class="mobile-navigation__item"><span>▢</span><small>グッズ</small></a>
+      <a href="#" class="mobile-navigation__item"><span>◔</span><small>支出</small></a>
+    </nav>
+  </div>
+
+  <div id="eventModal" class="modal" aria-hidden="true">
+    <div class="modal__overlay" data-close-event-modal></div>
+    <section class="modal__content" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+      <div class="modal__header"><h2 id="eventModalTitle">予定を追加</h2><button id="closeEventModal" class="modal__close-button" type="button" aria-label="閉じる">×</button></div>
+      <form id="eventForm" class="event-form">
+        <input id="eventId" type="hidden">
+        <div class="form-group"><label for="eventTitle">予定名 <span class="required-label">必須</span></label><input id="eventTitle" type="text" maxlength="50" placeholder="例：ライブ" required></div>
+        <div class="form-row">
+          <div class="form-group"><label for="eventDate">日付 <span class="required-label">必須</span></label><input id="eventDate" type="date" required></div>
+          <div class="form-group"><label for="eventTime">時間</label><input id="eventTime" type="time"></div>
+        </div>
+        <div class="form-group"><label for="eventPlace">場所</label><input id="eventPlace" type="text" maxlength="100" placeholder="例：大阪城ホール"></div>
+        <div class="form-group"><label for="eventOshi">推し <span class="required-label">必須</span></label><select id="eventOshi" required></select></div>
+        <div class="form-group"><label for="eventAmount">金額</label><div class="amount-input"><span>¥</span><input id="eventAmount" type="number" min="0" max="99999999" step="1" placeholder="0"></div></div>
+        <div class="form-group"><label for="eventMemo">メモ</label><textarea id="eventMemo" rows="3" maxlength="300" placeholder="予定についてのメモ"></textarea><p class="character-count"><span id="memoCount">0</span>/300</p></div>
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+        <div class="form-actions"><button id="cancelEventButton" class="cancel-button" type="button">キャンセル</button><button class="save-button" type="submit">保存する</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div id="oshiModal" class="modal" aria-hidden="true">
+    <div class="modal__overlay" data-close-oshi-modal></div>
+    <section class="modal__content modal__content--small" role="dialog" aria-modal="true" aria-labelledby="oshiModalTitle">
+      <div class="modal__header"><h2 id="oshiModalTitle">推しの名前を変更</h2><button id="closeOshiModal" class="modal__close-button" type="button" aria-label="閉じる">×</button></div>
+      <form id="oshiForm" class="event-form">
+        <div id="oshiNameFields"></div>
+        <p id="oshiFormMessage" class="form-message" aria-live="polite"></p>
+        <div class="form-actions"><button id="cancelOshiButton" class="cancel-button" type="button">キャンセル</button><button class="save-button" type="submit">保存する</button></div>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
